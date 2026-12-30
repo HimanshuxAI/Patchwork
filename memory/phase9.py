@@ -25,7 +25,7 @@ def default_root():
     override = os.environ.get("OPENCLAW_PHASE9_MEMORY_DIR")
     if override:
         return Path(override).expanduser()
-    return Path.home() / ".openclaw" / "phase9"
+    return Path.home() / ".patchwork" / "phase9"
 
 
 def append_record(name, record, root=None):

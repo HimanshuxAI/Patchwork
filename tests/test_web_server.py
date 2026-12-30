@@ -26,7 +26,7 @@ def test_execute_agent_loads_resets_and_runs_in_order(monkeypatch, tmp_path):
 
     def run(path):
         calls.append(("run", path))
-        print("[openclaw] SUCCESS: tests pass")
+        print("[patchwork] SUCCESS: tests pass")
         return True
 
     monkeypatch.setattr(web_server, "run_agent", run)
@@ -42,8 +42,8 @@ def test_execute_agent_loads_resets_and_runs_in_order(monkeypatch, tmp_path):
         "success": True,
         "repo": str(repo),
         "output": (
-            f"[openclaw] Resetting repository before run: {repo}\n"
-            "[openclaw] SUCCESS: tests pass\n"
+            f"[patchwork] Resetting repository before run: {repo}\n"
+            "[patchwork] SUCCESS: tests pass\n"
         ),
     }
 
@@ -72,11 +72,11 @@ def test_execute_agent_propagates_repository_validation_errors(monkeypatch):
 
 
 def test_execute_agent_clones_https_git_url_before_running(monkeypatch, tmp_path):
-    url = "https://github.com/HimanshuAI/Openclaw"
+    url = "https://github.com/HimanshuxAI/Patchwork"
     clone_root = tmp_path / "clones"
     repo = tmp_path / "checked-out-repo"
     calls = []
-    monkeypatch.setenv("OPENCLAW_CLONE_ROOT", str(clone_root))
+    monkeypatch.setenv("PATCHWORK_CLONE_ROOT", str(clone_root))
     monkeypatch.setattr(
         web_server,
         "clone_repo",
@@ -93,14 +93,14 @@ def test_execute_agent_clones_https_git_url_before_running(monkeypatch, tmp_path
     clone_call = calls[0]
     assert clone_call[0:2] == ("clone", url)
     assert clone_call[2].parent == clone_root
-    assert clone_call[2].name.startswith("Openclaw-")
+    assert clone_call[2].name.startswith("Patchwork-")
     assert calls[1:] == [("reset", repo), ("run", repo)]
     assert result["repo"] == str(repo)
 
 
 def test_execute_agent_reuses_existing_url_clone(monkeypatch, tmp_path):
-    url = "https://github.com/HimanshuAI/Openclaw"
-    monkeypatch.setenv("OPENCLAW_CLONE_ROOT", str(tmp_path / "clones"))
+    url = "https://github.com/HimanshuxAI/Patchwork"
+    monkeypatch.setenv("PATCHWORK_CLONE_ROOT", str(tmp_path / "clones"))
     destination = web_server._clone_destination(url)
     destination.mkdir(parents=True)
     calls = []

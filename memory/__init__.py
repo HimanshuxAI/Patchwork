@@ -1,1 +1,1 @@
-"""Local learning support for OpenClaw."""
+"""Local learning support for Patchwork."""

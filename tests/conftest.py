@@ -37,7 +37,7 @@ def git_repo(tmp_path):
         check=True,
     )
     subprocess.run(
-        ["git", "-C", str(repo), "config", "user.name", "OpenClaw Tests"],
+        ["git", "-C", str(repo), "config", "user.name", "Patchwork Tests"],
         check=True,
     )
     (repo / "tracked.txt").write_text("original\n", encoding="utf-8")

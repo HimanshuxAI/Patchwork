@@ -1,8 +1,8 @@
-# OpenClaw
+# Patchwork
 
 Run pytest. Apply a validated patch. Repeat until the tests pass.
 
-OpenClaw is an early test-fixing prototype for Python repositories. It runs a
+Patchwork is a test-fixing prototype for Python repositories. It runs a
 small, bounded repair loop and leaves every applied change visible in Git.
 
 ## What It Does
@@ -12,9 +12,7 @@ small, bounded repair loop and leaves every applied change visible in Git.
 - Runs the repository's pytest suite and captures failures.
 - Routes each failure type to small function, method, test, or import scopes.
 - Reuses a similar successful fix only above a strict confidence threshold.
-- Reuses repeated successful fixes as lightweight templates before calling a model.
-- Requests up to three unified-diff candidates from NVIDIA Nemotron when configured.
-- Retains the explicit marker patch as an offline fallback.
+- Reuses repeated successful fixes as lightweight templates.
 - Scores candidate patches for safety, relevance, and minimality before applying them.
 - Extracts failing-test intent and scores candidates against expected behavior signals.
 - Learns which scoring signals predict success for each failure cluster.
@@ -24,7 +22,7 @@ small, bounded repair loop and leaves every applied change visible in Git.
   conservative preemptive patch when risk is high.
 - Routes a predicted repair through a planner, critic, evidence gate, goal
   guard, executor, and verifier before policy learning records its outcome.
-- Stores source-free, repository-scoped Phase 9 decision, plan, failure, and
+- Stores source-free, repository-scoped decision, plan, failure, and
   strategy evidence separately from legacy patch memory.
 - Fails closed on malformed simulation or test-tool output and rolls back a
   patch that lacks structurally valid verification evidence.
@@ -82,28 +80,22 @@ E       assert -1 == 5
 ```
 
 In the current mock mode, the failing test emits a candidate diff between
-`OPENCLAW_PATCH_START` and `OPENCLAW_PATCH_END`. OpenClaw validates that diff,
+`OPENCLAW_PATCH_START` and `OPENCLAW_PATCH_END`. Patchwork validates that diff,
 applies it, and tests again:
 
 ```console
-$ python3 main.py --repo /tmp/openclaw-demo
-[openclaw] Resetting repository before run: /tmp/openclaw-demo
-[openclaw] Fix attempt 1/5
-[openclaw] SUCCESS: tests pass
-[openclaw] METRICS: attempts=1 model_calls=0 memory_replays=0 context_tokens=124 elapsed_ms=418 passed=true
+$ python3 main.py --repo /tmp/patchwork-demo
+[patchwork] Resetting repository before run: /tmp/patchwork-demo
+[patchwork] Fix attempt 1/5
+[patchwork] SUCCESS: tests pass
+[patchwork] METRICS: attempts=1 memory_replays=0 context_tokens=124 elapsed_ms=418 passed=true
 
-$ git -C /tmp/openclaw-demo diff -- calculator.py
+$ git -C /tmp/patchwork-demo diff -- calculator.py
 diff --git a/calculator.py b/calculator.py
 --- a/calculator.py
 +++ b/calculator.py
 @@ -1,2 +1,2 @@
  def add(left, right):
--    return left - right
-+    return left + right
-
-$ cd /tmp/openclaw-demo && python3 -m pytest -q
-.                                                                        [100%]
-1 passed in 0.03s
 ```
 
 The repair is an ordinary unstaged Git diff. Review it, keep it, or discard it.
@@ -113,7 +105,7 @@ The repair is an ordinary unstaged Git diff. Review it, keep it, or discard it.
 Most coding tools stop after suggesting code. The developer still has to run
 tests, interpret the failure, apply the edit, and verify the result.
 
-OpenClaw tests one narrower idea: make that feedback loop executable,
+Patchwork tests one narrower idea: make that feedback loop executable,
 inspectable, and bounded.
 
 ## How It Works
@@ -223,26 +215,24 @@ python3 -m pip install -r requirements.txt
 python3 -m pytest -q
 ```
 
-### NVIDIA Nemotron
+### Local-only mode
 
-The credential shared during setup was exposed. Revoke it in NVIDIA's dashboard
-and create a replacement before running OpenClaw.
+Patchwork runs entirely offline. The offline mock accepts pytest failure output
+containing an explicit patch block:
 
-Export the replacement in your shell:
-
-```bash
-export NVIDIA_API_KEY="your-rotated-key"
-export NVIDIA_MODEL="nvidia/nemotron-3-super-120b-a12b"
+```text
+OPENCLAW_PATCH_START
+diff --git a/module.py b/module.py
+--- a/module.py
++++ b/module.py
+@@ -1 +1 @@
+-old_code()
++fixed_code()
+OPENCLAW_PATCH_END
 ```
 
-OpenClaw sends the pytest failure and less than 2,000 estimated tokens of
-retrieved code context to NVIDIA's OpenAI-compatible endpoint. Nemotron streams
-reasoning and final content; OpenClaw ignores the reasoning stream and accepts
-only final unified-diff content. In Phase 3, one model call can return up to
-three candidate diffs so the local scorer can choose the best patch first.
-
-Optional endpoint settings are documented in `.env.example`. OpenClaw does not
-load `.env` files automatically. The web UI never accepts or displays API keys.
+Without a patch in that marker block, or a high-confidence memory match,
+Patchwork stops safely without editing the repository.
 
 ### Local web UI
 
@@ -255,10 +245,10 @@ python3 web_server.py --port 8000
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The server binds to
 loopback by default and runs one repository synchronously. Enter either an
 absolute local path or an HTTPS Git URL. Remote repositories are cloned into
-`~/.openclaw/repos` and reused on later runs. The server performs the same
+`~/.patchwork/repos` and reused on later runs. The server performs the same
 destructive reset as the CLI, so commit or back up local targets first.
 
-Before running OpenClaw on a target, commit or back up its work. OpenClaw runs
+Before running Patchwork on a target, commit or back up its work. Patchwork runs
 `git reset --hard HEAD` and `git clean -fd`. This discards tracked changes and
 non-ignored untracked files in the target repository.
 
@@ -273,38 +263,21 @@ Or clone a repository into a new directory first:
 ```bash
 python3 main.py \
   --url https://example.com/owner/project.git \
-  --clone-path /tmp/project-openclaw
+  --clone-path /tmp/project-patchwork
 ```
-
-Without `NVIDIA_API_KEY`, the offline mock accepts pytest failure output
-containing an explicit patch block:
-
-```text
-OPENCLAW_PATCH_START
-diff --git a/module.py b/module.py
---- a/module.py
-+++ b/module.py
-@@ -1 +1 @@
--old_code()
-+fixed_code()
-OPENCLAW_PATCH_END
-```
-
-Without a model diff, that marker block, or a high-confidence memory match,
-OpenClaw stops safely without editing the repository.
 
 ### Local memory
 
-OpenClaw stores up to 100 structured outcomes in:
+Patchwork stores up to 100 structured outcomes in:
 
 ```text
-~/.openclaw/memory.json
+~/.patchwork/memory.json
 ```
 
 Override the location when needed:
 
 ```bash
-export OPENCLAW_MEMORY_PATH=/absolute/path/to/openclaw-memory.json
+export PATCHWORK_MEMORY_PATH=/absolute/path/to/patchwork-memory.json
 ```
 
 Memory contains only normalized error details, the referenced file, the patch,
@@ -320,10 +293,10 @@ Phase 9 records are source-free operational facts, not repository code or chat
 memory. They are stored under:
 
 ```text
-~/.openclaw/phase9/
+~/.patchwork/phase9/
 ```
 
-Set `OPENCLAW_PHASE9_MEMORY_DIR` to isolate or relocate them. The directory
+Set `PATCHWORK_PHASE9_MEMORY_DIR` to isolate or relocate them. The directory
 contains locked, schema-validated JSONL records for `decisions`, `plans`,
 `failures`, and `strategies`, plus one bounded goal file per run. Unknown fields
 and source-shaped data are rejected rather than silently retained.
@@ -337,7 +310,7 @@ repo_manager.py         Clone, load, and reset Git repositories
 test_runner.py          Run pytest and capture its result
 agent_loop.py           Bounded test → rank → patch → retest loop
 patcher.py              Candidate generation, scoring, and safe diff application
-llm_client.py           NVIDIA Nemotron streaming client
+llm_client.py           Local-only stub (no external dependencies)
 utils.py                Failure extraction and console output
 rag/indexer.py          Extract AST scopes and shallow dependency edges
 rag/router.py           Classify failures and extract structural evidence
@@ -356,9 +329,6 @@ tests/                  Unit and end-to-end coverage
 
 ## Current Limitations
 
-- Hosted generation requires a rotated NVIDIA API key and network access.
-- Model output can be missing or invalid; unsafe diffs are rejected and the loop
-  stops or uses an available offline fallback.
 - Offline new fixes require an explicit unified diff in pytest output;
   high-confidence learned fixes can be reused without generating it again.
 - Regression guarding uses a small collected-test subset. It is cheap and

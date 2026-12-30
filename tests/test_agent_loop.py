@@ -45,7 +45,6 @@ def test_run_agent_returns_immediately_when_tests_pass(monkeypatch, tmp_path, ca
     assert calls == [tmp_path]
     output = capsys.readouterr().out
     assert "METRICS: attempts=0" in output
-    assert "model_calls=0" in output
     assert "memory_replays=0" in output
     assert "context_tokens=0" in output
     assert "passed=true" in output
@@ -272,7 +271,7 @@ def test_run_agent_stops_before_generation_when_pytest_collects_no_tests(
     assert agent_loop.run_agent(tmp_path) is False
     output = capsys.readouterr().out
     assert "STOPPED: pytest collected no tests" in output
-    assert "METRICS: attempts=0 model_calls=0" in output
+    assert "METRICS: attempts=0" in output
 
 
 def test_run_agent_stops_when_no_patch_is_generated(monkeypatch, tmp_path):

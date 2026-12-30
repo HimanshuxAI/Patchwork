@@ -186,7 +186,6 @@ def _finish(success, metrics, started_at):
     log(
         "METRICS: "
         f"attempts={metrics['attempts']} "
-        f"model_calls={metrics['model_calls']} "
         f"memory_replays={metrics['memory_replays']} "
         f"context_tokens={metrics['context_tokens']} "
         f"preemptive_attempts={metrics['preemptive_attempts']} "
@@ -243,7 +242,6 @@ def _generated_patch(failure, repo_path, memory, run_metrics):
         metrics=generation_metrics,
         memory=memory,
     )
-    run_metrics["model_calls"] += generation_metrics.get("model_calls", 0)
     run_metrics["context_tokens"] += generation_metrics.get("context_tokens", 0)
     return patches
 
@@ -450,6 +448,7 @@ def _record_phase9_outcome(outcome, run_id, repository_id, metrics):
     verification = outcome["verification"]
     actual_decision = outcome["actual_decision"]
     pre_evidence = outcome["pre_evidence"]
+    post_evidence = outcome.get("post_evidence", {})
     state = _safe_token(verification.get("state"), "not_executed")
     reason = _safe_token(
         outcome["authorization"].get("reason") or pre_evidence.get("reason"),
@@ -535,6 +534,9 @@ def _record_phase9_outcome(outcome, run_id, repository_id, metrics):
     metrics["tool_contract_failures"] += len(
         pre_evidence.get("contract_failures", [])
     )
+    metrics["tool_contract_failures"] += len(
+        post_evidence.get("contract_failures", [])
+    )
     if not outcome["authorization"].get("authorized"):
         metrics["goal_guard_rejections"] += 1
     if actual_decision["decision"] != outcome.get("proposed_action", actual_decision["decision"]):
@@ -549,7 +551,8 @@ def _record_phase9_outcome(outcome, run_id, repository_id, metrics):
         "PHASE10: "
         f"evidence={float(pre_evidence.get('score', 0.0) or 0.0):.2f} "
         f"uncertainty={pre_evidence.get('uncertainty', 'high')} "
-        f"goal={outcome['authorization'].get('reason') or 'authorized'}"
+        f"goal={metrics.get('goal', {}).get('state', 'unknown')} "
+        f"reason={outcome['authorization'].get('reason') or 'authorized'}"
     )
 
 
@@ -627,7 +630,6 @@ def _run_preemptive_prediction(
         metrics=generation_metrics,
         memory=memory,
     )
-    metrics["model_calls"] += generation_metrics.get("model_calls", 0)
     metrics["context_tokens"] += generation_metrics.get("context_tokens", 0)
     ranked = patcher.rank_patch_candidates(repo_path, patches, failure_text, memory=memory)
     candidate = ranked[0] if ranked else None
@@ -706,7 +708,6 @@ def run_agent(repo_path):
     started_at = time.monotonic()
     metrics = {
         "attempts": 0,
-        "model_calls": 0,
         "memory_replays": 0,
         "context_tokens": 0,
         "preemptive_attempts": 0,

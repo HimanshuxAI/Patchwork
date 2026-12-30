@@ -39,7 +39,7 @@ form.addEventListener("submit", async (event) => {
     showResult(
       payload.success ? "success" : "stopped",
       payload.success ? "Tests pass" : "Stopped safely",
-      payload.output || "OpenClaw finished without console output.",
+      payload.output || "Patchwork finished without console output.",
     );
   } catch (error) {
     showResult("error", "Could not run", error.message || "Unexpected request error.");

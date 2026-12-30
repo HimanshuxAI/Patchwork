@@ -27,7 +27,7 @@ def _memory_path():
     override = os.environ.get("OPENCLAW_MEMORY_PATH")
     if override:
         return Path(override).expanduser()
-    return Path.home() / ".openclaw" / "memory.json"
+    return Path.home() / ".patchwork" / "memory.json"
 
 
 def _valid_record(record):

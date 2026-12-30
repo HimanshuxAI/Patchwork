@@ -90,40 +90,22 @@ def test_generate_patch_passes_failure_and_relevant_context_to_llm(
     assert "health.py" not in received["context"]
 
 
-def test_generate_patch_prefers_configured_nvidia_model(monkeypatch, git_repo):
-    monkeypatch.setenv("NVIDIA_API_KEY", "test-key")
-    monkeypatch.setattr(
-        patcher, "generate_nvidia_patch", lambda failure, context: VALID_PATCH
-    )
-    monkeypatch.setattr(
-        patcher,
-        "mock_llm_fix",
-        lambda failure, context: (_ for _ in ()).throw(AssertionError("mock called")),
-    )
-
-    assert generate_patch("AssertionError", git_repo) == VALID_PATCH
-
-
-def test_generate_patch_reports_context_tokens_and_model_calls(monkeypatch, git_repo):
-    monkeypatch.setenv("NVIDIA_API_KEY", "test-key")
-    monkeypatch.setattr(
-        patcher, "generate_nvidia_patch", lambda failure, context: VALID_PATCH
-    )
-    metrics = {}
-
-    assert generate_patch("AssertionError", git_repo, metrics=metrics) == VALID_PATCH
-    assert metrics["model_calls"] == 1
-    assert 0 <= metrics["context_tokens"] < 2000
-
-
-def test_generate_patch_falls_back_to_mock_when_model_returns_no_diff(
-    monkeypatch, git_repo
-):
-    monkeypatch.setenv("NVIDIA_API_KEY", "test-key")
-    monkeypatch.setattr(patcher, "generate_nvidia_patch", lambda failure, context: "")
+def test_generate_patch_uses_local_fallback(git_repo):
+    """Local fallback extracts patch from OPENCLAW_PATCH_START/END markers."""
     failure = "OPENCLAW_PATCH_START\n" + VALID_PATCH + "OPENCLAW_PATCH_END\n"
-
     assert generate_patch(failure, git_repo) == VALID_PATCH
+
+
+def test_generate_patch_reports_context_tokens(monkeypatch, git_repo):
+    """Context tokens are reported even without external AI."""
+    metrics = {}
+    assert generate_patch("AssertionError", git_repo, metrics=metrics) == ""
+    assert "context_tokens" in metrics
+
+
+def test_generate_patch_returns_empty_when_no_patch_in_failure(git_repo):
+    """Without OPENCLAW_PATCH_START/END markers, no patch is generated."""
+    assert generate_patch("AssertionError: something failed", git_repo) == ""
 
 
 def test_apply_patch_modifies_existing_regular_file(git_repo):

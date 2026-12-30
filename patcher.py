@@ -19,7 +19,6 @@ from correctness import (
     simulate_patch,
     suggest_generalizations,
 )
-from llm_client import generate_nvidia_patch, generate_nvidia_patches
 from repo_manager import load_local_repo
 from rag.router import analyze_failure
 
@@ -87,18 +86,7 @@ def generate_patch_candidates(
     except (OSError, ValueError):
         code_context = ""
     generation_metrics["context_tokens"] = estimate_tokens(code_context)
-    if os.environ.get("NVIDIA_API_KEY", "").strip():
-        generation_metrics["model_calls"] = 1
-        if count == 1:
-            model_patch = generate_nvidia_patch(failure_output, code_context)
-            if model_patch:
-                return [model_patch]
-        else:
-            model_patches = generate_nvidia_patches(
-                failure_output, code_context, count=count
-            )
-            if model_patches:
-                return model_patches[:count]
+    # Local-only generation (no external AI)
     if count == 1:
         patch = mock_llm_fix(failure_output, code_context)
         return [patch] if patch else []

@@ -1,1 +1,1 @@
-"""Bounded role modules for OpenClaw's Phase 9 orchestration."""
+"""Bounded role modules for Patchwork's Phase 9 orchestration."""

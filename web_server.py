@@ -28,7 +28,7 @@ def _clone_destination(url):
 
     digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:8]
     clone_root = Path(
-        os.environ.get("OPENCLAW_CLONE_ROOT", Path.home() / ".openclaw" / "repos")
+        os.environ.get("PATCHWORK_CLONE_ROOT", Path.home() / ".patchwork" / "repos")
     ).expanduser().resolve()
     return clone_root / f"{repo_name}-{digest}"
 
@@ -66,7 +66,7 @@ def execute_agent(repo_path):
     }
 
 
-class OpenClawHandler(SimpleHTTPRequestHandler):
+class PatchworkHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB_ROOT), **kwargs)
 
@@ -111,8 +111,8 @@ class OpenClawHandler(SimpleHTTPRequestHandler):
 
 
 def serve(host="127.0.0.1", port=8000):
-    server = HTTPServer((host, port), OpenClawHandler)
-    print(f"OpenClaw UI: http://{host}:{server.server_port}", flush=True)
+    server = HTTPServer((host, port), PatchworkHandler)
+    print(f"Patchwork UI: http://{host}:{server.server_port}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -122,7 +122,7 @@ def serve(host="127.0.0.1", port=8000):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Run the local OpenClaw web UI")
+    parser = argparse.ArgumentParser(description="Run the local Patchwork web UI")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)

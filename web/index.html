@@ -4,15 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <meta name="description" content="A local interface for the OpenClaw test-fixing loop.">
-    <title>OpenClaw — Local test repair</title>
+    <meta name="description" content="A local interface for the Patchwork test-fixing loop.">
+    <title>Patchwork — Local test repair</title>
     <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/" aria-label="OpenClaw home">
-        <span class="brand-mark" aria-hidden="true">O</span>
-        <span>OpenClaw</span>
+      <a class="brand" href="/" aria-label="Patchwork home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>Patchwork</span>
       </a>
       <div class="local-status">
         <span class="status-dot" aria-hidden="true"></span>
@@ -25,12 +25,12 @@
         <p class="eyebrow">Test repair, on your machine</p>
         <h1 id="hero-title">Fix failing tests.<br>Keep the diff.</h1>
         <p class="hero-copy">
-          Point OpenClaw at a clean Python repository. It runs pytest, applies
+          Point Patchwork at a clean Python repository. It runs pytest, applies
           validated patches, and stops after five attempts.
         </p>
       </section>
 
-      <section class="workspace" aria-label="Run OpenClaw">
+      <section class="workspace" aria-label="Run Patchwork">
         <div class="action-panel">
           <div class="panel-heading">
             <p class="step-label">01 / Repository</p>
@@ -53,13 +53,13 @@
               <span class="warning-icon" aria-hidden="true">!</span>
               <p>
                 <strong>This resets the target first.</strong>
-                OpenClaw runs <code>git reset --hard HEAD</code> and
+                Patchwork runs <code>git reset --hard HEAD</code> and
                 <code>git clean -fd</code>. Commit or back up your work.
               </p>
             </div>
 
             <button id="run-button" type="submit">
-              <span>Run OpenClaw</span>
+              <span>Run Patchwork</span>
               <span aria-hidden="true">↗</span>
             </button>
           </form>
@@ -75,7 +75,7 @@
               Ready
             </p>
           </div>
-          <pre id="run-output" aria-label="OpenClaw command output">Waiting for a repository.</pre>
+          <pre id="run-output" aria-label="Patchwork command output">Waiting for a repository.</pre>
           <p class="output-note">Runs synchronously on this machine. Keep this tab open.</p>
         </section>
       </section>
@@ -100,7 +100,7 @@
     </main>
 
     <footer>
-      <span>OpenClaw</span>
+      <span>Patchwork</span>
       <span>pytest only · local execution · early prototype</span>
     </footer>
 

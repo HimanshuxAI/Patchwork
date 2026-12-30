@@ -4,4 +4,4 @@ def extract_failure(result):
 
 
 def log(message):
-    print(f"[openclaw] {message}", flush=True)
+    print(f"[patchwork] {message}", flush=True)
