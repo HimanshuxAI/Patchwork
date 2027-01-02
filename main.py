@@ -14,8 +14,8 @@ def build_parser():
     parser.add_argument(
         "--clone-path",
         type=Path,
-        default=Path("openclaw-target"),
-        help="destination used with --url (default: ./openclaw-target)",
+        default=Path("patchwork-target"),
+        help="destination used with --url (default: ./patchwork-target)",
     )
     return parser
 

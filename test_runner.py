@@ -6,7 +6,7 @@ import tempfile
 
 
 def _pytest(repo_path, args):
-    with tempfile.TemporaryDirectory(prefix="openclaw-pycache-") as cache_dir:
+    with tempfile.TemporaryDirectory(prefix="patchwork-pycache-") as cache_dir:
         environment = os.environ.copy()
         environment["PYTHONPYCACHEPREFIX"] = cache_dir
         result = subprocess.run(

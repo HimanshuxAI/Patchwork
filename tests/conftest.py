@@ -5,26 +5,21 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def memory_path(tmp_path, monkeypatch):
-    path = tmp_path / "openclaw-memory.json"
-    monkeypatch.setenv("OPENCLAW_MEMORY_PATH", str(path))
+    path = tmp_path / "patchwork-memory.json"
+    monkeypatch.setenv("PATCHWORK_MEMORY_PATH", str(path))
     monkeypatch.setenv(
-        "OPENCLAW_POLICY_HISTORY_PATH",
+        "PATCHWORK_POLICY_HISTORY_PATH",
         str(tmp_path / "policy_history.jsonl"),
     )
     monkeypatch.setenv(
-        "OPENCLAW_POLICY_STATE_PATH",
+        "PATCHWORK_POLICY_STATE_PATH",
         str(tmp_path / "policy_state.json"),
     )
     monkeypatch.setenv(
-        "OPENCLAW_PHASE9_MEMORY_DIR",
+        "PATCHWORK_PHASE9_MEMORY_DIR",
         str(tmp_path / "phase9"),
     )
     return path
-
-
-@pytest.fixture(autouse=True)
-def disable_live_nvidia_api(monkeypatch):
-    monkeypatch.delenv("NVIDIA_API_KEY", raising=False)
 
 
 @pytest.fixture

@@ -10,7 +10,7 @@ from memory import phase9
 
 
 def _root():
-    return Path(os.environ["OPENCLAW_PHASE9_MEMORY_DIR"])
+    return Path(os.environ["PATCHWORK_PHASE9_MEMORY_DIR"])
 
 
 def _record(name, **overrides):

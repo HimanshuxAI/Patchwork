@@ -24,19 +24,19 @@ from rag.router import analyze_failure
 
 
 MAX_PATCH_BYTES = 100 * 1024
-PATCH_START = "OPENCLAW_PATCH_START"
-PATCH_END = "OPENCLAW_PATCH_END"
+PATCH_START = "PATCHWORK_PATCH_START"
+PATCH_END = "PATCHWORK_PATCH_END"
 MIN_PATCH_CONFIDENCE = 0.70
 MAX_CANDIDATES = 3
 MAX_GENERALIZATION_RISK = 0.20
 
 
-def mock_llm_fix(failure_text, code_context=""):
-    candidates = mock_llm_fix_candidates(failure_text, code_context, count=1)
+def mock_patch_fix(failure_text, code_context=""):
+    candidates = mock_patch_candidates(failure_text, code_context, count=1)
     return candidates[0] if candidates else ""
 
 
-def mock_llm_fix_candidates(failure_text, code_context="", count=MAX_CANDIDATES):
+def mock_patch_candidates(failure_text, code_context="", count=MAX_CANDIDATES):
     del code_context
     candidates = []
     seen = set()
@@ -88,9 +88,9 @@ def generate_patch_candidates(
     generation_metrics["context_tokens"] = estimate_tokens(code_context)
     # Local-only generation (no external AI)
     if count == 1:
-        patch = mock_llm_fix(failure_output, code_context)
+        patch = mock_patch_fix(failure_output, code_context)
         return [patch] if patch else []
-    return mock_llm_fix_candidates(failure_output, code_context, count=count)
+    return mock_patch_candidates(failure_output, code_context, count=count)
 
 
 def _safe_relative_path(header_path, prefix):
@@ -427,7 +427,7 @@ def _preflight_patch(repo, patch, target):
     if current_imports is None:
         return False
 
-    with tempfile.TemporaryDirectory(prefix="openclaw-preflight-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="patchwork-preflight-") as temporary:
         worktree = Path(temporary) / "worktree"
         add_result = subprocess.run(
             ["git", "worktree", "add", "--detach", str(worktree), "HEAD"],

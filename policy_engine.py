@@ -73,14 +73,14 @@ def best_possible_reward(entry):
 
 
 def default_history_path():
-    override = os.environ.get("OPENCLAW_POLICY_HISTORY_PATH")
+    override = os.environ.get("PATCHWORK_POLICY_HISTORY_PATH")
     if override:
         return Path(override).expanduser()
     return Path("memory") / "policy_history.jsonl"
 
 
 def default_state_path():
-    override = os.environ.get("OPENCLAW_POLICY_STATE_PATH")
+    override = os.environ.get("PATCHWORK_POLICY_STATE_PATH")
     if override:
         return Path(override).expanduser()
     return Path("memory") / "policy_state.json"

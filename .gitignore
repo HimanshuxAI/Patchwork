@@ -1,7 +1,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.openclaw-memory.json
+.patchwork-memory.json
 .env
 .env.*
 !.env.example

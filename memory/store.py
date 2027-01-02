@@ -24,7 +24,7 @@ OPTIONAL_FIELDS = {
 
 
 def _memory_path():
-    override = os.environ.get("OPENCLAW_MEMORY_PATH")
+    override = os.environ.get("PATCHWORK_MEMORY_PATH")
     if override:
         return Path(override).expanduser()
     return Path.home() / ".patchwork" / "memory.json"

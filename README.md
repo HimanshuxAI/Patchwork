@@ -61,9 +61,9 @@ PATCH = """diff --git a/calculator.py b/calculator.py
 
 def test_add():
     if add(2, 3) != 5:
-        print("OPENCLAW_PATCH_START")
+        print("PATCHWORK_PATCH_START")
         print(PATCH)
-        print("OPENCLAW_PATCH_END")
+        print("PATCHWORK_PATCH_END")
     assert add(2, 3) == 5
 ```
 
@@ -80,22 +80,29 @@ E       assert -1 == 5
 ```
 
 In the current mock mode, the failing test emits a candidate diff between
-`OPENCLAW_PATCH_START` and `OPENCLAW_PATCH_END`. Patchwork validates that diff,
+`PATCHWORK_PATCH_START` and `PATCHWORK_PATCH_END`. Patchwork validates that diff,
 applies it, and tests again:
 
 ```console
 $ python3 main.py --repo /tmp/patchwork-demo
 [patchwork] Resetting repository before run: /tmp/patchwork-demo
 [patchwork] Fix attempt 1/5
+[patchwork] PHASE5: root_causes=function:calculator.py::add:1.60
+[patchwork] PHASE4: cluster=assertion intent=session,starts,platform,darwin,Python,pluggy confidence=0.86 signals=history:0.00,impact:0.15,intent:0.00,minimality:1.00,relevance:1.00
+[patchwork] LEARNING: cluster=assertion confidence=0.86 outcome=passed
+[patchwork] GENERALIZATION: propagated=0 suggested=0
 [patchwork] SUCCESS: tests pass
-[patchwork] METRICS: attempts=1 memory_replays=0 context_tokens=124 elapsed_ms=418 passed=true
+[patchwork] METRICS: attempts=1 memory_replays=0 context_tokens=77 ... elapsed_ms=1921 passed=true
 
 $ git -C /tmp/patchwork-demo diff -- calculator.py
 diff --git a/calculator.py b/calculator.py
+index 32667d2..e04996c 100644
 --- a/calculator.py
 +++ b/calculator.py
 @@ -1,2 +1,2 @@
  def add(left, right):
+-    return left - right
++    return left + right
 ```
 
 The repair is an ordinary unstaged Git diff. Review it, keep it, or discard it.
@@ -148,7 +155,7 @@ apply low-risk generalized fixes and verify
 
 The loop performs at most five fix attempts. Each attempt can change one
 existing non-test Python file with one hunk. A remembered patch still passes
-the full preflight. If a template or remembered patch is stale, OpenClaw
+the full preflight. If a template or remembered patch is stale, Patchwork
 records the failure, rolls it back when needed, and tries the next ranked
 candidate before spending another iteration.
 
@@ -158,25 +165,25 @@ system intent." Each attempt is grouped into a failure cluster such as
 expected values, pytest nodes, and identifiers become an intent vector. Candidate
 confidence combines safety, relevance, history, and intent signals with weights
 learned from prior outcomes in the same cluster. Successful one-line fixes are
-also scanned against the codebase so OpenClaw can report similar fix patterns
+also scanned against the codebase so Patchwork can report similar fix patterns
 instead of treating every failure as isolated.
 
 Phase 5 adds codebase-level reasoning without introducing a graph database. The
 new failure graph extracts static imports, function calls, test cases, and
-co-failing tests into adjacency lists. Before a patch is applied, OpenClaw
+co-failing tests into adjacency lists. Before a patch is applied, Patchwork
 simulates which files/functions are touched, which tests depend on them, how
 many similar patterns exist, and the resulting blast radius. Candidate ranking
 uses `final_score = confidence - risk_penalty`, so broad changes need stronger
 evidence than localized ones.
 
-After a successful patch, OpenClaw now filters similar one-line fixes through
+After a successful patch, Patchwork now filters similar one-line fixes through
 the same simulation. Low-risk generalized patches are applied automatically one
 at a time and immediately verified with pytest. If verification fails, the
 propagated patch is reverted and counted as a regression rejection. The metrics
 line includes propagated fixes, regression rejections, and fix multiplication so
 efficiency gains remain measurable.
 
-Phase 6 adds preventive prediction ahead of the normal test run. OpenClaw reads
+Phase 6 adds preventive prediction ahead of the normal test run. Patchwork reads
 the current Python diff, updates change-frequency counters in the failure graph,
 and predicts likely failing tests from historical failures, change frequency,
 and dependency centrality. High-risk changes can trigger one preemptive patch
@@ -199,14 +206,14 @@ repair can be reported as verified. The goal records the repository identity,
 five-attempt budget, role steps, and terminal state under a configurable local
 runtime directory. These features mitigate unsupported action claims, context
 drift, tool fragility, and locally learned cost-quality trade-offs; they do not
-make OpenClaw factually omniscient, generally autonomous, or capable of
+make Patchwork factually omniscient, generally autonomous, or capable of
 human-like understanding.
 
 ## Quick Start
 
 Requirements: Python 3.9+ and Git.
 
-From the OpenClaw checkout:
+From the Patchwork checkout:
 
 ```bash
 python3 -m venv .venv
@@ -221,14 +228,14 @@ Patchwork runs entirely offline. The offline mock accepts pytest failure output
 containing an explicit patch block:
 
 ```text
-OPENCLAW_PATCH_START
+PATCHWORK_PATCH_START
 diff --git a/module.py b/module.py
 --- a/module.py
 +++ b/module.py
 @@ -1 +1 @@
 -old_code()
 +fixed_code()
-OPENCLAW_PATCH_END
+PATCHWORK_PATCH_END
 ```
 
 Without a patch in that marker block, or a high-confidence memory match,
@@ -310,7 +317,6 @@ repo_manager.py         Clone, load, and reset Git repositories
 test_runner.py          Run pytest and capture its result
 agent_loop.py           Bounded test → rank → patch → retest loop
 patcher.py              Candidate generation, scoring, and safe diff application
-llm_client.py           Local-only stub (no external dependencies)
 utils.py                Failure extraction and console output
 rag/indexer.py          Extract AST scopes and shallow dependency edges
 rag/router.py           Classify failures and extract structural evidence
@@ -348,7 +354,7 @@ tests/                  Unit and end-to-end coverage
   test and tool contracts, not arbitrary external facts, citations, or claims.
 - Goal persistence preserves a bounded repair objective for one run; it does
   not self-initiate work, broaden authority, or provide general alignment.
-- OpenClaw is not fully autonomous or production-ready.
+- Patchwork is not fully autonomous or production-ready.
 
 ## Roadmap
 

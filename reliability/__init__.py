@@ -1,1 +1,1 @@
-"""Bounded reliability checks for OpenClaw orchestration."""
+"""Bounded reliability checks for Patchwork orchestration."""

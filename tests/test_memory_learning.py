@@ -25,9 +25,9 @@ def test_second_run_reuses_learned_fix_when_generation_is_unavailable(
 
 def test_add():
     if add(2, 3) != 5:
-        print("OPENCLAW_PATCH_START")
+        print("PATCHWORK_PATCH_START")
         print({patch!r})
-        print("OPENCLAW_PATCH_END")
+        print("PATCHWORK_PATCH_END")
     assert add(2, 3) == 5
 '''
     (git_repo / "test_calculator.py").write_text(test_source, encoding="utf-8")

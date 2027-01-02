@@ -22,7 +22,7 @@ TOKEN_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 
 def default_root():
     """Return the configurable directory that holds Phase 9 JSONL logs."""
-    override = os.environ.get("OPENCLAW_PHASE9_MEMORY_DIR")
+    override = os.environ.get("PATCHWORK_PHASE9_MEMORY_DIR")
     if override:
         return Path(override).expanduser()
     return Path.home() / ".patchwork" / "phase9"

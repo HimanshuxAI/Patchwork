@@ -21,9 +21,9 @@ def test_agent_fixes_a_repository_and_retests_successfully(git_repo):
 
 def test_add():
     if add(2, 3) != 5:
-        print("OPENCLAW_PATCH_START")
+        print("PATCHWORK_PATCH_START")
         print({patch!r})
-        print("OPENCLAW_PATCH_END")
+        print("PATCHWORK_PATCH_END")
     assert add(2, 3) == 5
 '''
     (git_repo / "test_calculator.py").write_text(test_source, encoding="utf-8")
@@ -70,17 +70,17 @@ def test_agent_fixes_two_defects_in_separate_micro_iterations(git_repo):
 
 def test_add():
     if add(2, 3) != 5:
-        print("OPENCLAW_PATCH_START")
+        print("PATCHWORK_PATCH_START")
         print({add_patch!r})
-        print("OPENCLAW_PATCH_END")
+        print("PATCHWORK_PATCH_END")
     assert add(2, 3) == 5
 
 
 def test_multiply():
     if multiply(2, 3) != 6:
-        print("OPENCLAW_PATCH_START")
+        print("PATCHWORK_PATCH_START")
         print({multiply_patch!r})
-        print("OPENCLAW_PATCH_END")
+        print("PATCHWORK_PATCH_END")
     assert multiply(2, 3) == 6
 '''
     (git_repo / "test_calculator.py").write_text(test_source, encoding="utf-8")

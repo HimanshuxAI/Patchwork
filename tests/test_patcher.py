@@ -7,7 +7,7 @@ from patcher import (
     apply_patch,
     generate_patch,
     generate_patch_candidates,
-    mock_llm_fix,
+    mock_patch_fix,
     rank_patch_candidates,
     revert_patch,
     score_patch,
@@ -23,48 +23,48 @@ VALID_PATCH = """diff --git a/module.py b/module.py
 """
 
 
-def test_mock_llm_extracts_explicit_patch_block():
+def test_mock_patch_extracts_explicit_patch_block():
     failure = (
-        "test failed\nOPENCLAW_PATCH_START\n"
+        "test failed\nPATCHWORK_PATCH_START\n"
         + VALID_PATCH
-        + "OPENCLAW_PATCH_END\nother output"
+        + "PATCHWORK_PATCH_END\nother output"
     )
 
-    assert mock_llm_fix(failure) == VALID_PATCH
+    assert mock_patch_fix(failure) == VALID_PATCH
     assert generate_patch(failure, "/unused") == VALID_PATCH
 
 
 def test_generate_patch_candidates_extracts_multiple_mock_patch_blocks():
     second = VALID_PATCH.replace("fixed", "also_fixed")
     failure = (
-        "failed\nOPENCLAW_PATCH_START\n"
+        "failed\nPATCHWORK_PATCH_START\n"
         + VALID_PATCH
-        + "\nOPENCLAW_PATCH_END\nOPENCLAW_PATCH_START\n"
+        + "\nPATCHWORK_PATCH_END\nPATCHWORK_PATCH_START\n"
         + second
-        + "OPENCLAW_PATCH_END\n"
+        + "PATCHWORK_PATCH_END\n"
     )
 
     assert generate_patch_candidates(failure, "/unused") == [VALID_PATCH, second]
 
 
-def test_mock_llm_ignores_marker_fragments_without_unified_diff():
+def test_mock_patch_ignores_marker_fragments_without_unified_diff():
     failure = (
-        "OPENCLAW_PATCH_START\n"
+        "PATCHWORK_PATCH_START\n"
         "print('not a diff')\n"
-        "OPENCLAW_PATCH_END\n"
-        "OPENCLAW_PATCH_START\n"
+        "PATCHWORK_PATCH_END\n"
+        "PATCHWORK_PATCH_START\n"
         + VALID_PATCH
-        + "OPENCLAW_PATCH_END\n"
+        + "PATCHWORK_PATCH_END\n"
     )
 
     assert generate_patch_candidates(failure, "/unused") == [VALID_PATCH]
 
 
-def test_mock_llm_returns_empty_string_for_unknown_failure():
-    assert mock_llm_fix("ordinary assertion failure") == ""
+def test_mock_patch_returns_empty_string_for_unknown_failure():
+    assert mock_patch_fix("ordinary assertion failure") == ""
 
 
-def test_generate_patch_passes_failure_and_relevant_context_to_llm(
+def test_generate_patch_passes_failure_and_relevant_context_to_candidate(
     git_repo, monkeypatch
 ):
     (git_repo / "service.py").write_text(
@@ -75,12 +75,12 @@ def test_generate_patch_passes_failure_and_relevant_context_to_llm(
     )
     received = {}
 
-    def capture_llm(failure_text, code_context):
+    def capture_candidate(failure_text, code_context):
         received["failure"] = failure_text
         received["context"] = code_context
         return "generated patch"
 
-    monkeypatch.setattr(patcher, "mock_llm_fix", capture_llm)
+    monkeypatch.setattr(patcher, "mock_patch_fix", capture_candidate)
     failure = "FAILED test_total.py NameError: calculate_total"
 
     assert generate_patch(failure, git_repo) == "generated patch"
@@ -91,8 +91,8 @@ def test_generate_patch_passes_failure_and_relevant_context_to_llm(
 
 
 def test_generate_patch_uses_local_fallback(git_repo):
-    """Local fallback extracts patch from OPENCLAW_PATCH_START/END markers."""
-    failure = "OPENCLAW_PATCH_START\n" + VALID_PATCH + "OPENCLAW_PATCH_END\n"
+    """Local fallback extracts patch from PATCHWORK_PATCH_START/END markers."""
+    failure = "PATCHWORK_PATCH_START\n" + VALID_PATCH + "PATCHWORK_PATCH_END\n"
     assert generate_patch(failure, git_repo) == VALID_PATCH
 
 
@@ -104,7 +104,7 @@ def test_generate_patch_reports_context_tokens(monkeypatch, git_repo):
 
 
 def test_generate_patch_returns_empty_when_no_patch_in_failure(git_repo):
-    """Without OPENCLAW_PATCH_START/END markers, no patch is generated."""
+    """Without PATCHWORK_PATCH_START/END markers, no patch is generated."""
     assert generate_patch("AssertionError: something failed", git_repo) == ""
 
 
@@ -350,7 +350,7 @@ def test_apply_patch_rejects_new_unresolved_import(git_repo):
 --- a/module.py
 +++ b/module.py
 @@ -1 +1,2 @@
-+import openclaw_package_that_does_not_exist
++import patchwork_package_that_does_not_exist
  VALUE = 'original'
 """
 
