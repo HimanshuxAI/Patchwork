@@ -37,7 +37,8 @@ def test_index_references_local_assets_and_capability_notes():
 def test_styles_define_whitish_responsive_accessible_visual_system():
     css = _read("styles.css")
 
-    assert "--canvas: #f7f7f3" in css
+    assert "--canvas: #171614" in css
+    assert "--accent: #d98b4a" in css
     assert "--ink:" in css
     assert ":focus-visible" in css
     assert "@media (max-width: 700px)" in css
@@ -57,3 +58,49 @@ def test_client_posts_json_and_renders_server_output_as_text():
     assert "innerHTML" not in script
     assert "status.focus()" in script
     assert "Enter a local path or HTTPS Git URL" in script
+
+
+def test_index_includes_run_progress_copy_and_recent_controls():
+    html = _read("index.html")
+
+    assert 'id="recent-row"' in html
+    assert 'id="recent-list"' in html
+    assert 'id="copy-output"' in html
+    assert 'id="run-timer"' in html
+    assert 'id="run-target"' in html
+    assert 'id="output-panel"' in html
+    assert 'id="reset-note"' in html
+    assert 'href="/favicon.svg"' in html
+    assert 'class="skip-link"' in html
+    assert "Recent" in html
+    assert "How a run works" in html
+    assert "<script src=\"http" not in html
+    assert "<link rel=\"stylesheet\" href=\"http" not in html
+
+
+def test_client_supports_progress_timer_colored_log_and_recent_repos():
+    script = _read("app.js")
+
+    assert "startTimer" in script
+    assert "stopTimer" in script
+    assert "localStorage" in script
+    assert "navigator.clipboard.writeText" in script
+    assert "requestSubmit" in script
+    assert 'setAttribute("aria-busy"' in script
+    assert "paintOutput" in script
+    assert "createElement(\"span\")" in script
+    assert "innerHTML" not in script
+
+
+def test_styles_cover_terminal_log_states_and_recent_chips():
+    css = _read("styles.css")
+
+    assert ".terminal {" in css
+    assert '[data-state="running"]' in css
+    assert ".log-success" in css
+    assert ".log-error" in css
+    assert ".log-add" in css
+    assert ".log-del" in css
+    assert ".recent-chip" in css
+    assert ".skip-link" in css
+    assert "@keyframes spin" in css

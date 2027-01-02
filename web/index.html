@@ -3,53 +3,95 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light">
+    <meta name="color-scheme" content="dark">
     <meta name="description" content="A local interface for the Patchwork test-fixing loop.">
     <title>Patchwork — Local test repair</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
+    <a class="skip-link" href="#workspace">Skip to the run panel</a>
+
     <header class="site-header">
       <a class="brand" href="/" aria-label="Patchwork home">
         <span class="brand-mark" aria-hidden="true">P</span>
-        <span>Patchwork</span>
+        <span class="brand-name">Patchwork</span>
+        <span class="brand-tag">local pytest repair</span>
       </a>
-      <div class="local-status">
-        <span class="status-dot" aria-hidden="true"></span>
-        Local prototype
-      </div>
+      <nav class="site-nav" aria-label="Project links">
+        <a href="https://github.com/HimanshuxAI/Patchwork" target="_blank" rel="noreferrer">Source ↗</a>
+        <span class="local-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          Local · loopback only
+        </span>
+      </nav>
     </header>
 
     <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <p class="eyebrow">Test repair, on your machine</p>
-        <h1 id="hero-title">Fix failing tests.<br>Keep the diff.</h1>
-        <p class="hero-copy">
-          Point Patchwork at a clean Python repository. It runs pytest, applies
-          validated patches, and stops after five attempts.
-        </p>
+      <section class="intro" aria-labelledby="hero-title">
+        <div class="intro-copy">
+          <p class="eyebrow">Test repair, on your machine</p>
+          <h1 id="hero-title">Fix failing tests. <span class="hero-accent">Keep the diff.</span></h1>
+          <p class="hero-copy">
+            Point Patchwork at a clean Python repository. It runs pytest, applies
+            validated patches, and stops after five attempts.
+          </p>
+        </div>
+
+        <dl class="run-facts" aria-label="How a run works">
+          <div>
+            <dt>01 / Reset</dt>
+            <dd>clean checkout → pytest</dd>
+          </div>
+          <div>
+            <dt>02 / Patch</dt>
+            <dd>one non-test file · one hunk</dd>
+          </div>
+          <div>
+            <dt>03 / Verify</dt>
+            <dd>regression guard → rerun</dd>
+          </div>
+          <div>
+            <dt>04 / Stop</dt>
+            <dd>verified, safe stop, or 5 tries</dd>
+          </div>
+        </dl>
       </section>
 
-      <section class="workspace" aria-label="Run Patchwork">
+      <section class="workspace" id="workspace" aria-label="Run Patchwork">
         <div class="action-panel">
           <div class="panel-heading">
             <p class="step-label">01 / Repository</p>
             <h2>Choose a Git repository</h2>
+            <p class="panel-hint">A local path or an HTTPS clone URL. Everything runs on this machine.</p>
           </div>
 
           <form id="run-form" novalidate>
-            <label for="repo-path">Local path or HTTPS Git URL</label>
-            <input
-              id="repo-path"
-              name="repo"
-              type="text"
-              placeholder="https://github.com/owner/repository"
-              autocomplete="off"
-              spellcheck="false"
-              required
-            >
+            <div class="field">
+              <label for="repo-path">Local path or HTTPS Git URL</label>
+              <div class="input-shell">
+                <span class="input-prompt" aria-hidden="true">$</span>
+                <input
+                  id="repo-path"
+                  name="repo"
+                  type="text"
+                  placeholder="https://github.com/owner/repository"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  aria-describedby="repo-help reset-note"
+                  required
+                >
+              </div>
+              <p id="repo-help" class="field-help">For example <code>/Users/you/code/project</code> or a repository URL.</p>
+            </div>
 
-            <div class="reset-warning" role="note">
+            <div class="recent-row" id="recent-row" hidden>
+              <span class="recent-label">Recent</span>
+              <div class="recent-list" id="recent-list"></div>
+            </div>
+
+            <div class="reset-warning" id="reset-note" role="note">
               <span class="warning-icon" aria-hidden="true">!</span>
               <p>
                 <strong>This resets the target first.</strong>
@@ -59,13 +101,17 @@
             </div>
 
             <button id="run-button" type="submit">
-              <span>Run Patchwork</span>
-              <span aria-hidden="true">↗</span>
+              <span class="button-label">Run Patchwork</span>
+              <span class="button-meta">
+                <span class="button-spinner" aria-hidden="true"></span>
+                <span class="button-hint" aria-hidden="true">⌘ ↵</span>
+                <span class="button-arrow" aria-hidden="true">↗</span>
+              </span>
             </button>
           </form>
         </div>
 
-        <section class="output-panel" aria-labelledby="output-title">
+        <section class="output-panel" id="output-panel" aria-labelledby="output-title">
           <div class="output-header">
             <div>
               <p class="step-label">02 / Result</p>
@@ -75,8 +121,24 @@
               Ready
             </p>
           </div>
-          <pre id="run-output" aria-label="Patchwork command output">Waiting for a repository.</pre>
-          <p class="output-note">Runs synchronously on this machine. Keep this tab open.</p>
+
+          <div class="terminal" aria-label="Terminal output">
+            <div class="terminal-bar">
+              <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="terminal-title">patchwork — run log</span>
+              <button type="button" id="copy-output" class="copy-button" disabled>Copy</button>
+            </div>
+            <pre id="run-output" class="is-placeholder" tabindex="0" aria-label="Patchwork command output">Waiting for a repository.
+
+Enter a local path or HTTPS Git URL and press Run Patchwork.
+The loop resets the target, runs pytest, and stops after five attempts.</pre>
+          </div>
+
+          <div class="run-meta">
+            <span id="run-target" class="run-meta-chip" hidden></span>
+            <span id="run-timer" class="run-meta-chip" hidden>0.0s</span>
+            <span id="output-note" class="output-note">Runs synchronously on this machine. Keep this tab open.</span>
+          </div>
         </section>
       </section>
 
@@ -102,6 +164,7 @@
     <footer>
       <span>Patchwork</span>
       <span>pytest only · local execution · early prototype</span>
+      <a href="https://github.com/HimanshuxAI/Patchwork" target="_blank" rel="noreferrer">github.com/HimanshuxAI/Patchwork ↗</a>
     </footer>
 
     <script src="/app.js" defer></script>
