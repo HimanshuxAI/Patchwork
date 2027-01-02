@@ -37,8 +37,8 @@ def test_index_references_local_assets_and_capability_notes():
 def test_styles_define_whitish_responsive_accessible_visual_system():
     css = _read("styles.css")
 
-    assert "--canvas: #171614" in css
-    assert "--accent: #d98b4a" in css
+    assert "--canvas: #f6f4ef" in css
+    assert "--accent: #a8481f" in css
     assert "--ink:" in css
     assert ":focus-visible" in css
     assert "@media (max-width: 700px)" in css

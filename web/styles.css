@@ -1,27 +1,27 @@
 :root {
-  --canvas: #171614;
-  --canvas-deep: #12110f;
-  --surface: #1e1c19;
-  --surface-soft: #1a1816;
-  --ink: #efeae2;
-  --muted: #a69c8e;
-  --line: #322e29;
-  --line-strong: #4a443c;
-  --accent: #d98b4a;
-  --accent-deep: #f0a868;
-  --accent-soft: #35281c;
-  --olive: #8fae7e;
-  --olive-soft: #243022;
-  --danger-soft: #2a1e17;
-  --danger: #e9a078;
-  --terminal: #0f0f0d;
-  --terminal-bar: #171614;
-  --terminal-line: #2a2722;
-  --terminal-ink: #e6dfd3;
+  --canvas: #f6f4ef;
+  --canvas-deep: #efece4;
+  --surface: #fffefb;
+  --surface-soft: #f1eee7;
+  --ink: #1c1a17;
+  --muted: #6d665c;
+  --line: #e2dcd1;
+  --line-strong: #c7bfb2;
+  --accent: #a8481f;
+  --accent-deep: #833414;
+  --accent-soft: #f4e2d5;
+  --olive: #4d6944;
+  --olive-soft: #e6ede1;
+  --danger-soft: #f9ede2;
+  --danger: #8a3b1c;
+  --terminal: #191816;
+  --terminal-bar: #211f1c;
+  --terminal-line: #35312b;
+  --terminal-ink: #e9e3d8;
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
   --page: min(1600px, calc(100vw - 40px));
-  color-scheme: dark;
+  color-scheme: light;
   font-family: var(--sans);
   color: var(--ink);
   background: var(--canvas);
@@ -123,8 +123,8 @@ footer {
   height: 22px;
   place-items: center;
   border-radius: 3px;
-  background: var(--accent);
-  color: #1a120b;
+  background: var(--ink);
+  color: #faf8f3;
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 700;
@@ -163,7 +163,6 @@ footer {
 .local-status,
 .run-status {
   display: inline-flex;
-  gap: 8px;
   align-items: center;
   color: var(--muted);
   font-family: var(--mono);
@@ -171,26 +170,16 @@ footer {
 }
 
 .local-status {
-  padding: 5px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
-  background: var(--surface);
+  color: var(--muted);
 }
 
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--olive);
-  box-shadow: 0 0 0 3px var(--olive-soft);
-}
 
 .intro {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 40px;
-  padding: 26px 0 22px;
+  padding: 22px 0 18px;
 }
 
 .intro-copy {
@@ -214,7 +203,7 @@ h1 {
   max-width: 1060px;
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(36px, 4.2vw, 58px);
+  font-size: clamp(34px, 3.9vw, 54px);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.03;
@@ -348,7 +337,7 @@ input {
   border: 1px solid var(--line-strong);
   border-radius: 3px;
   outline: none;
-  background: var(--canvas-deep);
+  background: var(--surface);
   color: var(--ink);
   font-family: var(--mono);
   font-size: 12.5px;
@@ -356,12 +345,12 @@ input {
 }
 
 input::placeholder {
-  color: #7d756a;
+  color: #9a9184;
 }
 
 input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgb(217 139 74 / 22%);
+  box-shadow: 0 0 0 2px rgb(168 72 31 / 16%);
 }
 
 .field-help {
@@ -422,7 +411,7 @@ input:focus {
   gap: 11px;
   align-items: flex-start;
   padding: 11px 13px;
-  border: 1px solid #4b3524;
+  border: 1px solid #e7cdb8;
   border-left: 3px solid var(--accent);
   border-radius: 3px;
   background: var(--danger-soft);
@@ -464,10 +453,10 @@ input:focus {
   justify-content: space-between;
   min-height: 48px;
   padding: 0 15px 0 17px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--ink);
   border-radius: 3px;
-  background: var(--accent);
-  color: #1a120b;
+  background: var(--ink);
+  color: #fbf9f4;
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
@@ -475,11 +464,11 @@ input:focus {
 }
 
 #run-button:hover:not(:disabled) {
-  background: #e69a58;
+  background: #34302a;
 }
 
 #run-button:active:not(:disabled) {
-  background: #c77c3e;
+  background: #4a443c;
 }
 
 #run-button:disabled {
@@ -495,9 +484,9 @@ input:focus {
 
 .button-hint {
   padding: 1px 5px;
-  border: 1px solid rgb(26 18 11 / 35%);
+  border: 1px solid rgb(251 249 244 / 30%);
   border-radius: 2px;
-  color: rgb(26 18 11 / 72%);
+  color: rgb(251 249 244 / 72%);
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 500;
@@ -512,8 +501,8 @@ input:focus {
   display: none;
   width: 11px;
   height: 11px;
-  border: 2px solid rgb(26 18 11 / 32%);
-  border-top-color: #1a120b;
+  border: 2px solid rgb(251 249 244 / 28%);
+  border-top-color: #fbf9f4;
   border-radius: 50%;
   animation: spin 800ms linear infinite;
 }
@@ -528,7 +517,7 @@ input:focus {
 
 .output-panel {
   display: flex;
-  min-height: 486px;
+  min-height: 454px;
   flex-direction: column;
   background: var(--surface-soft);
 }
@@ -550,32 +539,32 @@ input:focus {
 }
 
 .run-status[data-state="running"] {
-  border-color: #5a4124;
-  background: #2b2116;
-  color: #f0b675;
+  border-color: #dbc09b;
+  background: #f9edd8;
+  color: #7a4a17;
 }
 
 .run-status[data-state="success"] {
-  border-color: #3c5137;
+  border-color: #b6c5a9;
   background: var(--olive-soft);
-  color: #a9c99b;
+  color: #3f5937;
 }
 
 .run-status[data-state="error"],
 .run-status[data-state="stopped"] {
-  border-color: #5a372a;
-  background: #33201a;
-  color: #f0a58a;
+  border-color: #dfb9a0;
+  background: #fae7da;
+  color: var(--danger);
 }
 
 .terminal {
   display: flex;
-  min-height: 330px;
+  min-height: 300px;
   flex: 1;
   flex-direction: column;
   margin-top: 18px;
   overflow: hidden;
-  border: 1px solid var(--line-strong);
+  border: 1px solid #25221e;
   border-radius: 3px;
   background: var(--terminal);
 }
@@ -622,10 +611,10 @@ input:focus {
 
 .copy-button {
   padding: 3px 8px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid #46403a;
   border-radius: 2px;
   background: transparent;
-  color: #c9bdaf;
+  color: #cfc5b7;
   cursor: pointer;
   font-family: var(--mono);
   font-size: 10px;
@@ -634,8 +623,8 @@ input:focus {
 }
 
 .copy-button:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--ink);
+  border-color: #a8481f;
+  color: #fbf9f4;
 }
 
 .copy-button:disabled {
@@ -746,13 +735,13 @@ input:focus {
 .capabilities {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin: 34px 0 38px;
+  margin: 26px 0 26px;
   border-top: 1px solid var(--line);
 }
 
 .capabilities article {
   min-width: 0;
-  padding: 20px 28px 0 0;
+  padding: 16px 28px 0 0;
 }
 
 .capabilities article + article {
@@ -777,7 +766,7 @@ footer {
   display: flex;
   justify-content: space-between;
   gap: 24px;
-  padding: 18px 0 24px;
+  padding: 14px 0 18px;
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-family: var(--mono);
