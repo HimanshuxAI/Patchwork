@@ -151,6 +151,12 @@ def test_run_agent_routes_phase_seven_decisions(monkeypatch, tmp_path, capsys):
             "exit_code": 0,
         },
     )
+    real_policy = agent_loop.policy_engine.PolicyEngine
+    monkeypatch.setattr(
+        agent_loop.policy_engine,
+        "PolicyEngine",
+        lambda: real_policy(epsilon=0.0, random_seed=0),
+    )
 
     assert agent_loop.run_agent(tmp_path) is True
 
